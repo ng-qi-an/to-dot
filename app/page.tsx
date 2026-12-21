@@ -1,69 +1,73 @@
-import Image from "next/image";
-
-export default function Home() {
-  return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+'use client';
+import Navbar from "@/components/Navbar";
+import ShapeGrid from "@/components/ShapeGrid";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { ArrowDown, ArrowRight, Link } from "lucide-react";
+import { useTheme } from "next-themes";
+import { useEffect, useState } from "react";
+export default function Home(){
+  const [hostname, setHostname] = useState("");
+  const [mounted, setMounted] = useState(false);
+  const { resolvedTheme } = useTheme();
+  useEffect(()=>{
+    setHostname(window.location.host);
+    setMounted(true);
+  }, [])
+  const isDark = resolvedTheme === "dark";
+  return <div className="flex flex-col items-center h-screen">
+    <div className="fixed top-0 left-0 w-screen h-screen -z-1">
+      {mounted && <ShapeGrid
+        shape="square"
+        direction="down"
+        lineColor={isDark ? "#2a2734" : "#dcdce49d"}
+        hoverColor={isDark ? "#93c5fd" : "#60a5fa"}
+        hoverFillColor={isDark ? "#93c5fd" : "#60a5fa"}
+        fillOpacity={0.15}
+        cellSize={44}
+        speed={0.6}
+        tiltX={0}
+        tiltY={0}
+        rainbow={false}
+        lineWidth={1}
+        radius={2}
+        trail={0.9}
+        glow={0}
+        twinkle={0.2}
+        fade={1}
+        dpr={1}
+        clickCascade={false}
+        intro={false}
+      />}
     </div>
-  );
+    <Navbar/>
+    <div className="w-full max-w-[1200px] h-full">
+      <div className="h-full flex items-center px-20 gap-10">
+        <div className="flex flex-col basis-[60%] min-w-0">
+          <div className="flex items-end">
+            <h1 className="text-primary text-6xl font-black">To.</h1>
+            <p className="mb-0.5 text-muted-foreground">(to-dot)</p>
+          </div>
+          <p className="text-lg mt-2 ml-3.5">A straightforward URL shortener.</p>
+          <div className="ml-3.5 mt-4 rounded-lg h-max flex">
+            <Input className="w-full h-12 px-4 text-base! bg-background!" placeholder="Paste your URL here" raised/>
+            <Button className="ml-2 size-12" size="icon-lg" raised>
+              <ArrowRight className="size-5"/>
+            </Button>
+          </div>
+        </div>
+        <div className="flex flex-col basis-[40%] min-w-0 items-center justify-center">
+          <div className="p-2 rounded-md flex items-center border max-w-full raised bg-background!">
+            <Link className="size-3 shrink-0 text-muted-foreground"/>
+            <p className="text-sm ml-1 truncate text-muted-foreground">https://ridiculouslylonglink.com/superlonglink</p>
+          </div>
+          <ArrowDown className="my-4 text-muted-foreground" strokeWidth={1.5}/>
+          <div className="p-3 rounded-md flex items-center border border-primary dark:border-border max-w-full raised raised-primary dark:raised-secondary bg-background!">
+            <Link className="size-4 shrink-0 text-primary "/>
+            <p className="text ml-2 truncate text-primary dark:text-foreground">https://{hostname}/shortened</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 }
