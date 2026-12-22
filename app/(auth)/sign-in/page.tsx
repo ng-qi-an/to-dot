@@ -1,3 +1,4 @@
+'use client';
 import Link from "next/link"
 import { KeyRound } from "lucide-react"
 
@@ -17,8 +18,16 @@ import {
   FieldLabel,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { useState } from "react"
+import { useRouter } from "next/navigation"
+import { toast } from "@/components/ui/toast"
+import { authClient } from "@/lib/auth-client"
 
 export default function SignInPage() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const router = useRouter();
   return (
     <div className="flex min-h-svh flex-col">
       <Navbar />
@@ -32,7 +41,31 @@ export default function SignInPage() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <form>
+              <form onSubmit={async(e)=>{
+                e.preventDefault();
+                setLoading(true);
+                try {
+                  const { data, error } = await authClient.signIn.email({email, password});
+                  if (data){
+                    router.push("/dashboard");
+                  } else if (error){
+                    console.log(error);
+                    toast.add({
+                      title: "Sign up failed",
+                      description: error.message,
+                      type: "error",
+                    })
+                  }
+                } catch (error) {
+                  console.error("Error during sign up:", error);
+                  toast.add({
+                    title: "Sign up failed",
+                    description: "An error occurred during sign up. Please try again.",
+                    type: "error",
+                  })
+                }
+                setLoading(false);
+              }}>
                 <FieldGroup>
                   <Field>
                     <FieldLabel htmlFor="email">Email</FieldLabel>
@@ -41,6 +74,8 @@ export default function SignInPage() {
                       type="email"
                       placeholder="john-doe@example.com"
                       autoComplete="username webauthn"
+                      value={email}
+                      onChange={(e)=>setEmail(e.target.value)}
                       required
                     />
                   </Field>
@@ -58,6 +93,8 @@ export default function SignInPage() {
                       id="password"
                       type="password"
                       autoComplete="current-password webauthn"
+                      value={password}
+                      onChange={(e)=>setPassword(e.target.value)}
                       required
                     />
                   </Field>
