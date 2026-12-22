@@ -51,16 +51,16 @@ export default function SignInPage() {
                   } else if (error){
                     console.log(error);
                     toast.add({
-                      title: "Sign up failed",
+                      title: "Sign in failed",
                       description: error.message,
                       type: "error",
                     })
                   }
                 } catch (error) {
-                  console.error("Error during sign up:", error);
+                  console.error("Error during sign in:", error);
                   toast.add({
-                    title: "Sign up failed",
-                    description: "An error occurred during sign up. Please try again.",
+                    title: "Sign in failed",
+                    description: "An error occurred during sign in. Please try again.",
                     type: "error",
                   })
                 }

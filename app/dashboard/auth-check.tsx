@@ -1,3 +1,4 @@
+import DashboardProvider from "@/components/dashboard-provider"
 import { auth } from "@/lib/auth"
 import { headers } from "next/headers"
 import { redirect } from "next/navigation"
@@ -9,6 +10,8 @@ export default async function DashboardAuthCheck({children}: {children: React.Re
     if (!session || !session.user) {
         return redirect("/auth/sign-in")
     } else {
-        return children
+        return <DashboardProvider user={session.user}>
+            {children}
+        </DashboardProvider>
     }
 }

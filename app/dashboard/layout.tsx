@@ -1,11 +1,14 @@
 import Navbar from "@/components/Navbar";
 import DashboardAuthCheck from "./auth-check";
+import { Suspense } from "react";
 
 export default function DashboardLayout({children}: {children: React.ReactNode}) {
-    return <DashboardAuthCheck>
-        <div>
-            <Navbar/>
-            {children}
-        </div>
-    </DashboardAuthCheck>
+    return <Suspense>
+        <DashboardAuthCheck>
+            <div>
+                <Navbar inDashboard/>
+                {children}
+            </div>
+        </DashboardAuthCheck>
+    </Suspense>
 }
