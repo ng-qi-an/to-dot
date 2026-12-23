@@ -5,7 +5,7 @@ import { Suspense } from "react";
 export default function DashboardLayout({children}: {children: React.ReactNode}) {
     return <Suspense>
         <DashboardAuthCheck>
-            <div>
+            <div className="h-screen flex flex-col">
                 <Navbar inDashboard/>
                 {children}
             </div>
