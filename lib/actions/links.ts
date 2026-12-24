@@ -12,6 +12,7 @@ export async function createLink({destination, slug, expiresAt}: {destination: s
     });
     const payload = {
         id: generateId(12),
+        userId: session?.user?.id || null,
         destination,
         slug: slug || "",
         aliases: [],

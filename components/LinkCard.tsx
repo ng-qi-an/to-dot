@@ -1,32 +1,50 @@
 'use client';
 import { links } from "@/lib/schema/schema";
-import { Card, CardDescription, CardHeader, CardTitle } from "./ui/card";
 import { useDashboard } from "./dashboard-provider";
-import { Item, ItemActions, ItemContent, ItemDescription, ItemHeader, ItemTitle } from "./ui/item";
-import { ChevronRight, CornerDownRight, ExternalLink } from "lucide-react";
+import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "./ui/item";
+import { ChevronRight, Copy, CornerDownRight } from "lucide-react";
 import { Button } from "./ui/button";
 import Link from "next/link";
+import { toast } from "./ui/toast";
+import LinkDetailsDrawer from "./LinkDetailsDrawer";
+import { useState } from "react";
 
-export default function LinkCard({link}: {link: typeof links.$inferSelect}){
+export default function LinkCard({ link }: { link: typeof links.$inferSelect }) {
     const { hostname } = useDashboard();
-    return <Item variant="outline" className="w-full bg-card">
-        <ItemContent>
-            <ItemTitle className="w-full cursor-pointer">{hostname}/{link.slug}</ItemTitle>
-            <ItemDescription className="hover:underline">
-                <Link href={link.destination} target="_blank" rel="noopener noreferrer" className="flex gap-1 items-center hover:text-foreground! cursor-pointer text-xs">
-                    <CornerDownRight className="size-4"/>{link.destination}
-                </Link>
-            </ItemDescription>
-        </ItemContent>
-        <ItemActions>
-            <Link href={hostname+"/"+link.slug} target="_blank" rel="noopener noreferrer">
-                <Button variant="ghost" size="icon-sm" className="text-muted-foreground">
-                    <ExternalLink/>
+    const [openDetails, setOpenDetails] = useState(false);
+    return <>
+        <Item variant="outline" className="flex w-full min-w-0 items-center justify-between gap-3 overflow-hidden bg-card raised">
+            <ItemContent className="min-w-0 flex-1 overflow-hidden">
+                <ItemTitle className="block w-full min-w-0 cursor-pointer tracking-wide truncate" onClick={()=> setOpenDetails(true)}><span className="text-foreground/70">{hostname}</span><span>/{link.slug}</span></ItemTitle>
+                <ItemDescription className="block w-full min-w-0 overflow-hidden hover:underline">
+                    <Link href={link.destination} target="_blank" rel="noopener noreferrer" title={link.destination} className="flex w-full min-w-0 items-center gap-1 text-xs cursor-pointer hover:text-foreground!">
+                        <CornerDownRight className="size-4 shrink-0" />
+                        <span className="min-w-0 flex-1 truncate">
+                            {link.destination}
+                        </span>
+                    </Link>
+                </ItemDescription>
+            </ItemContent>
+            <ItemActions className="flex shrink-0 items-center">
+                <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    className="text-muted-foreground"
+                    onClick={() => {
+                        navigator.clipboard.writeText(`${hostname}/${link.slug}`);
+                        toast.add({
+                            title: "Link copied to clipboard",
+                            type: "info",
+                        });
+                    }}
+                >
+                    <Copy />
                 </Button>
-            </Link>
-            <Button variant="ghost" size="icon-sm" className="text-muted-foreground">
-                <ChevronRight/>
-            </Button>
-        </ItemActions>
-    </Item>
+                <Button variant="ghost" size="icon-sm" className="text-muted-foreground" onClick={()=> setOpenDetails(true)}>
+                    <ChevronRight />
+                </Button>
+            </ItemActions>
+        </Item>
+        <LinkDetailsDrawer link={link} open={openDetails} onOpenChange={setOpenDetails} />
+    </>;
 }

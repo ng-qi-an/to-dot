@@ -13,6 +13,7 @@ import { generateId } from "better-auth";
 import toLocalDateTimeString from "@/lib/toLocalDateTimeString";
 import { toast } from "@/components/ui/toast";
 import { createLink } from "@/lib/actions/links";
+import revalidateData from "@/lib/actions/revalidateData";
 
 export default function NewLinkForm(){
     const [destination, setDestination] = useState("");
@@ -49,6 +50,7 @@ export default function NewLinkForm(){
                     setSubmitting(true);
                     try {
                         const payload = await createLink({destination, slug, expiresAt: expiryDate});
+                        await revalidateData("/dashboard");
                         setSubmitting(false);
                         setOpenCreateDialog(false);
                         setDestination("");
@@ -77,7 +79,7 @@ export default function NewLinkForm(){
                             <FieldLabel>Slug</FieldLabel>
                             <InputGroup>
                                 <InputGroupAddon align="inline-start">{hostname} /</InputGroupAddon>
-                                <InputGroupInput autoFocus value={slug} onChange={(e) => setSlug(e.target.value)}/>
+                                <InputGroupInput autoFocus value={slug} onChange={(e) => setSlug(e.target.value.trim())}/>
                                 <InputGroupAddon align="inline-end">
                                     <Tooltip>
                                         <TooltipTrigger render={<InputGroupButton onClick={()=>{
@@ -110,7 +112,7 @@ export default function NewLinkForm(){
                 </form>
             </DialogContent>
         </Dialog>
-        <form className="fixed bottom-6 w-full max-w-[450px] -translate-x-1/2 left-1/2 flex items-center gap-2" onSubmit={(e)=>{
+        <form className="fixed bottom-6 w-[calc(100vw-32px)] max-w-[450px] -translate-x-1/2 left-1/2 flex items-center gap-2" onSubmit={(e)=>{
             e.preventDefault();
             setOpenCreateDialog(true);
         }}>
