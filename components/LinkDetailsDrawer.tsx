@@ -16,19 +16,21 @@ import { toSafeSlug } from "@/lib/toSafeSlug";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "./ui/empty";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "cn";
+import { updateLink } from "@/lib/actions/links";
 
-export default function LinkDetailsDrawer({link, open, onOpenChange}: {link: typeof links.$inferSelect, open: boolean, onOpenChange: (open: boolean) => void}) {
+export default function LinkDetailsDrawer({linkData, setLinkData, open, onOpenChange}: {linkData: typeof links.$inferSelect, setLinkData: (linkData: typeof links.$inferSelect) => void, open: boolean, onOpenChange: (open: boolean) => void}) {
     const { hostname } = useDashboard();
     const isMobile = useIsMobile();
-    const [destination, setDestination] = useState(link.destination);
-    const [slug, setSlug] = useState(link.slug);
-    const [expires, setExpires] = useState(!!link.expiresAt);
-    const [expiryDate, setExpiryDate] = useState(link.expiresAt ? new Date(link.expiresAt) : new Date());
+    const [destination, setDestination] = useState(linkData.destination);
+    const [slug, setSlug] = useState(linkData.slug);
+    const [expires, setExpires] = useState(!!linkData.expiresAt);
+    const [expiryDate, setExpiryDate] = useState(linkData.expiresAt ? new Date(linkData.expiresAt) : new Date());
+    const [saving, setSaving] = useState(false);
     return <Drawer open={open} onOpenChange={onOpenChange} showSwipeHandle={isMobile} swipeDirection={isMobile ? "down" : "right"}>
         <DrawerContent className={cn("", !isMobile ? "max-h-[calc(100vh-20px)] w-full max-w-[600px] mt-[10px]" : "")}>
             <DrawerHeader>
                 <DrawerTitle>Manage link</DrawerTitle>
-                <DrawerDescription>Viewing for <a href={`${hostname}/${link.slug}`} target="_blank" rel="noopener noreferrer" className="font-semibold tracking-wide hover:underline cursor-pointer">{hostname}/{link.slug}</a></DrawerDescription>
+                <DrawerDescription>Viewing for <a href={`${hostname}/${linkData.slug}`} target="_blank" rel="noopener noreferrer" className="font-semibold tracking-wide hover:underline cursor-pointer">{hostname}/{linkData.slug}</a></DrawerDescription>
                 <Button size="icon" className="absolute right-4" variant="ghost" onClick={()=>{
                     onOpenChange(false)
                 }}><X/></Button>
@@ -48,7 +50,45 @@ export default function LinkDetailsDrawer({link, open, onOpenChange}: {link: typ
                         <span className="font-medium tracking-wide">12</span>
                     </div>
                 </div>
-                <div className="p-4 rounded-md border mt-4">
+                <form className="p-4 rounded-md border mt-4" onSubmit={async(e)=>{
+                    e.preventDefault();
+                    if (!destination || !slug || (expires && !expiryDate)){
+                        return toast.add({
+                            title: "Missing fields",
+                            description: "Please fill out all required fields.",
+                            type: "error"
+                        })
+                    };
+                    if (expires && expiryDate < new Date()){
+                        return toast.add({
+                            title: "Invalid expiry date",
+                            description: "Expiry date must be in the future.",
+                            type: "error"
+                        })
+                    }
+                    setSaving(true);
+                    try {
+                        await updateLink({id: linkData.id, destination, slug, expiresAt: expires ? expiryDate : null});
+                        setSaving(false);
+                        setLinkData({
+                            ...linkData,
+                            destination,
+                            slug,
+                            expiresAt: expires ? expiryDate : null
+                        });
+                        toast.add({
+                            title: "Link updated",
+                            description: "Your link has been updated successfully.",
+                            type: "success"
+                        })
+                    } catch (e) {
+                        toast.add({
+                            title: "Error updating link",
+                            description: e instanceof Error ? e.message : "There was an error updating your link. Please try again.",
+                            type: "error"
+                        })
+                    }
+                }}>
                     <p className="text-base mb-1 font-medium">Link details</p>
                     <p className="mb-4 text-muted-foreground">Edit your link's configurations.</p>
                     <FieldGroup>
@@ -79,7 +119,7 @@ export default function LinkDetailsDrawer({link, open, onOpenChange}: {link: typ
                                             <DicesIcon/>
                                         </InputGroupButton>}/>
                                         <TooltipContent>
-                                            Generate a random slug for your link.
+                                            Generate a random slug for your linkData.
                                         </TooltipContent>
                                     </Tooltip>
                                 </InputGroupAddon>
@@ -100,8 +140,8 @@ export default function LinkDetailsDrawer({link, open, onOpenChange}: {link: typ
                             <FieldDescription className={!expires ? "opacity-50" : ""}>This link is expiring in ... .</FieldDescription>
                         </Field>
                     </FieldGroup>
-                    <Button className="w-full mt-4" variant="secondary">Save changes</Button>
-                </div>
+                    <Button className="w-full mt-4" variant="secondary" type="submit">Save changes</Button>
+                </form>
                 <div className="p-4 rounded-md border mt-4">
                     <p className="text-base mb-1 font-medium">Visitors</p>
                     <p className="mb-4 text-muted-foreground">See who visited your link.</p>

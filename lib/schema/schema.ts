@@ -13,3 +13,15 @@ export const links = pgTable("links", {
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at").notNull().defaultNow()
 })
+
+export const visitors = pgTable("visitors", {
+    id: text("id").primaryKey(),
+    linkId: text("link_id").references(() => links.id),
+    ipAddress: text("ip_address").notNull(),
+    country: text("country"),
+    city: text("city"),
+    countryCode: text("country_code"),
+    timezone: text("timezone"),
+    userAgent: text("user_agent").notNull(),
+    createdAt: timestamp("created_at").notNull().defaultNow()
+})

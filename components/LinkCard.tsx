@@ -12,15 +12,16 @@ import { useState } from "react";
 export default function LinkCard({ link }: { link: typeof links.$inferSelect }) {
     const { hostname } = useDashboard();
     const [openDetails, setOpenDetails] = useState(false);
+    const [linkData, setLinkData] = useState(link);
     return <>
         <Item variant="outline" className="flex w-full min-w-0 items-center justify-between gap-3 overflow-hidden bg-card raised">
             <ItemContent className="min-w-0 flex-1 overflow-hidden">
-                <ItemTitle className="block w-full min-w-0 cursor-pointer tracking-wide truncate" onClick={()=> setOpenDetails(true)}><span className="text-foreground/70">{hostname}</span><span>/{link.slug}</span></ItemTitle>
+                <ItemTitle className="block w-full min-w-0 cursor-pointer tracking-wide truncate" onClick={()=> setOpenDetails(true)}><span className="text-foreground/70">{hostname}</span><span>/{linkData.slug}</span></ItemTitle>
                 <ItemDescription className="block w-full min-w-0 overflow-hidden hover:underline">
-                    <Link href={link.destination} target="_blank" rel="noopener noreferrer" title={link.destination} className="flex w-full min-w-0 items-center gap-1 text-xs cursor-pointer hover:text-foreground!">
+                    <Link href={linkData.destination} target="_blank" rel="noopener noreferrer" title={linkData.destination} className="flex w-full min-w-0 items-center gap-1 text-xs cursor-pointer hover:text-foreground!">
                         <CornerDownRight className="size-4 shrink-0" />
                         <span className="min-w-0 flex-1 truncate">
-                            {link.destination}
+                            {linkData.destination}
                         </span>
                     </Link>
                 </ItemDescription>
@@ -31,7 +32,7 @@ export default function LinkCard({ link }: { link: typeof links.$inferSelect }) 
                     size="icon-sm"
                     className="text-muted-foreground"
                     onClick={() => {
-                        navigator.clipboard.writeText(`${hostname}/${link.slug}`);
+                        navigator.clipboard.writeText(`${hostname}/${linkData.slug}`);
                         toast.add({
                             title: "Link copied to clipboard",
                             type: "info",
@@ -45,6 +46,6 @@ export default function LinkCard({ link }: { link: typeof links.$inferSelect }) 
                 </Button>
             </ItemActions>
         </Item>
-        <LinkDetailsDrawer link={link} open={openDetails} onOpenChange={setOpenDetails} />
+        <LinkDetailsDrawer linkData={linkData} setLinkData={setLinkData} open={openDetails} onOpenChange={setOpenDetails} />
     </>;
 }

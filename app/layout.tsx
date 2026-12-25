@@ -20,7 +20,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "To.",
-  description: "A straightforward URL shortener.",
+  description: "A robust & maximalist URL shortener.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

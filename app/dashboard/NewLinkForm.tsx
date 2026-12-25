@@ -14,6 +14,7 @@ import toLocalDateTimeString from "@/lib/toLocalDateTimeString";
 import { toast } from "@/components/ui/toast";
 import { createLink } from "@/lib/actions/links";
 import revalidateData from "@/lib/actions/revalidateData";
+import { toSafeSlug } from "@/lib/toSafeSlug";
 
 export default function NewLinkForm(){
     const [destination, setDestination] = useState("");
@@ -32,7 +33,6 @@ export default function NewLinkForm(){
                 </DialogHeader>
                 <form className="contents" onSubmit={async(e)=>{
                     e.preventDefault();
-                    console.log({destination, slug, expires, expiryDate});
                     if (!destination || !slug || (expires && !expiryDate)){
                         return toast.add({
                             title: "Missing fields",
@@ -79,7 +79,7 @@ export default function NewLinkForm(){
                             <FieldLabel>Slug</FieldLabel>
                             <InputGroup>
                                 <InputGroupAddon align="inline-start">{hostname} /</InputGroupAddon>
-                                <InputGroupInput autoFocus value={slug} onChange={(e) => setSlug(e.target.value.trim())}/>
+                                <InputGroupInput autoFocus value={slug} onChange={(e) => setSlug(toSafeSlug(e.target.value))}/>
                                 <InputGroupAddon align="inline-end">
                                     <Tooltip>
                                         <TooltipTrigger render={<InputGroupButton onClick={()=>{
