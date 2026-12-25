@@ -2,12 +2,15 @@ import { Button } from "@/components/ui/button"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { auth } from "@/lib/auth"
 import { db } from "@/lib/db"
-import { links } from "@/lib/schema/schema"
+import { getClientIp } from "@/lib/getClientIp"
+import { links, visitors } from "@/lib/schema/schema"
+import { generateId } from "better-auth"
 import { eq } from "drizzle-orm"
-import { ArrowRight, Home, LinkBroken } from "lucide-react"
+import { ArrowRight } from "lucide-react"
 import { headers } from "next/headers"
 import Link from "next/link"
 import { redirect } from "next/navigation"
+import { after } from "next/server"
 
 export const instant = false;
 
@@ -17,7 +20,64 @@ export default async function CatchAllPage({params}: {params: Promise<{slug: str
     const session = await auth.api.getSession({
         headers: await headers()
     })
+    const h = await headers()
+    const userAgent = h.get('user-agent')
+
     if (data){
+        after(async()=>{
+            const ip = await getClientIp();
+            if (!ip){
+                await db.insert(visitors).values({
+                    id: generateId(16),
+                    linkId: data.id,
+                    userAgent: userAgent || "Unknown"
+                })
+                return
+            }
+            try {
+                const response = await fetch(`http://ip-api.com/json/${ip}`)
+                if (!response.ok){
+                    console.error("[LINK ANALYTICS]: Failed to fetch geolocation data:", response.statusText);
+                    await db.insert(visitors).values({
+                        id: generateId(16),
+                        linkId: data.id,
+                        ipAddress: ip,
+                        userAgent: userAgent || "Unknown"
+                    })
+                    return;
+                }
+                const geoData = await response.json();
+                if (geoData.status != "success"){
+                    console.error("[LINK ANALYTICS]: Failed to fetch geolocation data:", geoData.message);
+                    await db.insert(visitors).values({
+                        id: generateId(16),
+                        linkId: data.id,
+                        ipAddress: ip,
+                        userAgent: userAgent || "Unknown"
+                    })
+                    return;
+                }
+                const { country, city, countryCode, timezone } = geoData;
+                await db.insert(visitors).values({
+                    id: generateId(16),
+                    linkId: data.id,
+                    ipAddress: ip,
+                    country,
+                    city,
+                    countryCode,
+                    timezone,
+                    userAgent: userAgent || "Unknown"
+                })
+            } catch (error) {
+                console.error("[LINK ANALYTICS]: Error fetching geolocation data:", error);
+                await db.insert(visitors).values({
+                    id: generateId(16),
+                    linkId: data.id,
+                    ipAddress: ip,
+                    userAgent: userAgent || "Unknown"
+                })
+            }
+        })
         return redirect(data.destination)
     } else {
         return <Empty className="h-screen">

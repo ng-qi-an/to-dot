@@ -17,7 +17,7 @@ export const links = pgTable("links", {
 export const visitors = pgTable("visitors", {
     id: text("id").primaryKey(),
     linkId: text("link_id").references(() => links.id),
-    ipAddress: text("ip_address").notNull(),
+    ipAddress: text("ip_address"),
     country: text("country"),
     city: text("city"),
     countryCode: text("country_code"),
