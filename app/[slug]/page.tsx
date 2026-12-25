@@ -25,7 +25,9 @@ export default async function CatchAllPage({params}: {params: Promise<{slug: str
 
     if (data){
         after(async()=>{
-            const ip = await getClientIp();
+            const ip = await getClientIp({
+                headers: h
+            });
             if (!ip){
                 await db.insert(visitors).values({
                     id: generateId(16),
