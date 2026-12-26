@@ -16,10 +16,11 @@ import { toSafeSlug } from "@/lib/toSafeSlug";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "./ui/empty";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "cn";
-import { updateLink } from "@/lib/actions/links";
+import { deleteLink, updateLink } from "@/lib/actions/links";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./ui/table";
 import { UAParser } from 'ua-parser-js';
 import { getRelativeTime } from "@/lib/getRelativeTime";
+import revalidateData from "@/lib/actions/revalidateData";
 
 export default function LinkDetailsDrawer({linkData, setLinkData, open, visitors, onOpenChange}: {linkData: typeof links.$inferSelect, setLinkData: (linkData: typeof links.$inferSelect) => void, visitors: typeof visitorsSchema.$inferSelect[], open: boolean, onOpenChange: (open: boolean) => void}) {
     const { hostname } = useDashboard();
@@ -31,6 +32,7 @@ export default function LinkDetailsDrawer({linkData, setLinkData, open, visitors
     const [deleteAutomatically, setDeleteAutomatically] = useState(linkData.deleteAutomatically);
     const relativeExpiryDate = getRelativeTime(expiryDate);
     const [saving, setSaving] = useState(false);
+    const [deleting, setDeleting] = useState(false);
     const uniqueVisitors = Array.from(new Set(visitors.map(visitor => visitor.ipAddress))).filter(ip => ip !== null);
     return <Drawer open={open} onOpenChange={onOpenChange} showSwipeHandle={isMobile} swipeDirection={isMobile ? "down" : "right"}>
         <DrawerContent className={cn("", !isMobile ? "max-h-[calc(100vh-20px)] w-[50vw] max-w-[800px] min-w-[500px] mt-[10px]" : "")}>
@@ -200,7 +202,27 @@ export default function LinkDetailsDrawer({linkData, setLinkData, open, visitors
                 <Button className="w-full mt-4" variant="secondary">Show QR Code</Button>
             </div>
             <DrawerFooter className="flex flex-row">
-                <Button variant="destructive" className="flex-1">Delete</Button>
+                <Button variant="destructive" className="flex-1" onClick={async()=>{
+                    setDeleting(true);
+                    try {
+                        await deleteLink(linkData.id);
+                        onOpenChange(false);
+                        toast.add({
+                            title: "Link deleted",
+                            description: "Your link has been deleted successfully.",
+                            type: "success"
+                        })
+                        revalidateData("/dashboard");
+                    } catch (e) {
+                        toast.add({
+                            title: "Error deleting link",
+                            description: e instanceof Error ? e.message : "There was an error deleting your link. Please try again.",
+                            type: "error"
+                        })
+                    } finally {
+                        setDeleting(false);
+                    }
+                }}>Delete</Button>
                 <Button variant="secondary" className="flex-1" onClick={()=>{
                     onOpenChange(false)
                 }}>Dismiss</Button>

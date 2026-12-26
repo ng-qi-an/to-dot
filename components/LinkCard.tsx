@@ -36,7 +36,7 @@ export default function LinkCard({ link }: { link: typeof links.$inferSelect & {
                     }
                 </ItemTitle>
                 <ItemDescription className="block w-full min-w-0 overflow-hidden hover:underline">
-                    <Link href={linkData.destination} target="_blank" rel="noopener noreferrer" title={linkData.destination} className="flex w-full min-w-0 items-center gap-1 text-xs cursor-pointer hover:text-foreground!">
+                    <Link href={hostname+'/'+linkData.slug} target="_blank" rel="noopener noreferrer" title={hostname+'/'+linkData.slug} className="flex w-full min-w-0 items-center gap-1 text-xs cursor-pointer hover:text-foreground!">
                         <CornerDownRight className="size-4 shrink-0" />
                         <span className="min-w-0 flex-1 truncate">
                             {linkData.destination}
