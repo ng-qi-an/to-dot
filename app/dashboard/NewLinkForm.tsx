@@ -1,7 +1,7 @@
 'use client';
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, ArrowUp, Dice1, DicesIcon } from "lucide-react";
+import { ArrowRight, ArrowUp, DicesIcon } from "lucide-react";
 import { useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
@@ -21,6 +21,7 @@ export default function NewLinkForm(){
     const [slug, setSlug] = useState("");
     const [expires, setExpires] = useState(false);
     const [expiryDate, setExpiryDate] = useState<Date>(new Date());
+    const [deleteAutomatically, setDeleteAutomatically] = useState(false);
     const [openCreateDialog, setOpenCreateDialog] = useState(false);
     const [submitting, setSubmitting] = useState(false);
     const { hostname } = useDashboard();
@@ -49,7 +50,7 @@ export default function NewLinkForm(){
                     }
                     setSubmitting(true);
                     try {
-                        const payload = await createLink({destination, slug, expiresAt: expiryDate});
+                        const payload = await createLink({destination, slug, expiresAt: expires ? expiryDate : null, deleteAutomatically: expires ? deleteAutomatically : false});
                         await revalidateData("/dashboard");
                         setSubmitting(false);
                         setOpenCreateDialog(false);
@@ -57,12 +58,14 @@ export default function NewLinkForm(){
                         setSlug("");
                         setExpires(false);
                         setExpiryDate(new Date());
+                        setDeleteAutomatically(false);
                         toast.add({
                             title: "Link created",
                             description: "Your link has been created successfully.",
                             type: "success"
                         })
                     } catch (e) {
+                        setSubmitting(false);
                         toast.add({
                             title: "Error creating link",
                             description: e instanceof Error ? e.message : "There was an error creating your link. Please try again.",
@@ -102,8 +105,15 @@ export default function NewLinkForm(){
                         <Field>
                             <FieldLabel className={!expires ? "text-muted-foreground" : ""}>Expiry Date</FieldLabel>
                             <Input type="datetime-local" value={toLocalDateTimeString(expiryDate)} onChange={(e) => setExpiryDate(new Date(e.target.value))} disabled={!expires} required/>
-                            <FieldDescription className={!expires ? "opacity-50" : ""}>The link is deleted past this date.</FieldDescription>
+                            <FieldDescription className={!expires ? "opacity-50" : ""}>The link is unreachable past this date.</FieldDescription>
                         </Field>
+                        <div>
+                            <div className="flex items-center justify-between mb-1">
+                                <FieldLabel className={!expires ? "text-muted-foreground" : ""}>Delete automatically?</FieldLabel>
+                                <Switch checked={deleteAutomatically} onCheckedChange={(e) => setDeleteAutomatically(e)} disabled={!expires}/>
+                            </div>
+                            <FieldDescription className={!expires ? "opacity-50" : ""}>The link will be deleted if expired on the next visit.</FieldDescription>
+                        </div>
                     </FieldGroup>
                     <DialogFooter>
                         <Button variant="secondary" raised>Cancel</Button>

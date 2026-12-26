@@ -8,7 +8,7 @@ import { links } from "../schema/schema";
 import { toSafeSlug } from "../toSafeSlug";
 import { and, eq } from "drizzle-orm";
 
-export async function createLink({destination, slug, expiresAt}: {destination: string, slug?: string, expiresAt?: Date | null}){
+export async function createLink({destination, slug, deleteAutomatically, expiresAt}: {destination: string, slug?: string, deleteAutomatically?: boolean, expiresAt?: Date | null}){
     const session = await auth.api.getSession({
         headers: await headers()
     });
@@ -22,6 +22,7 @@ export async function createLink({destination, slug, expiresAt}: {destination: s
         slug: slug ? toSafeSlug(slug) : "",
         aliases: [],
         expiresAt: expiresAt || null,
+        deleteAutomatically: deleteAutomatically !== undefined ? deleteAutomatically : false,
     }
     if (!session || !session.user){
         payload.slug = toSafeSlug(generateId(6));
@@ -32,7 +33,7 @@ export async function createLink({destination, slug, expiresAt}: {destination: s
     await db.insert(links).values(payload);
 }
 
-export async function updateLink({id, destination, slug, expiresAt}: {id: string, destination?: string, slug?: string, expiresAt?: Date | null}){
+export async function updateLink({id, destination, slug, deleteAutomatically, expiresAt}: {id: string, destination?: string, slug?: string, deleteAutomatically?: boolean, expiresAt?: Date | null}){
     const session = await auth.api.getSession({
         headers: await headers()
     });
@@ -49,7 +50,9 @@ export async function updateLink({id, destination, slug, expiresAt}: {id: string
     const payload = {
         destination: destination || link.destination,
         slug: slug ? toSafeSlug(slug) : link.slug,
+        deleteAutomatically: deleteAutomatically !== undefined ? deleteAutomatically : link.deleteAutomatically,
         expiresAt: expiresAt || link.expiresAt,
+        updastedAt: new Date()
     }
     await db.update(links).set(payload).where(eq(links.id, id));
     return payload;

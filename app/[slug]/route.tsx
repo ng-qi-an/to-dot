@@ -4,7 +4,7 @@ import { links, visitors } from "@/lib/schema/schema"
 import { generateId } from "better-auth"
 import { eq } from "drizzle-orm"
 import { redirect } from "next/navigation"
-import { after, NextRequest, NextResponse } from "next/server"
+import { after, NextRequest } from "next/server"
 
 
 export async function GET(req: NextRequest, {params}: {params: Promise<{slug: string}>}){
@@ -13,6 +13,12 @@ export async function GET(req: NextRequest, {params}: {params: Promise<{slug: st
     const h = req.headers
     const userAgent = h.get('user-agent')
     if (data){
+        if (data.expiresAt && new Date(data.expiresAt) < new Date()){
+            if (data.deleteAutomatically){
+                await db.delete(links).where(eq(links.id, data.id))
+            }
+            return redirect('/link-not-found')
+        }
         after(async()=>{
             console.log("[LINK ANALYTICS]: Logging visitor data for link:", data.id);
             const ip = await getClientIp({

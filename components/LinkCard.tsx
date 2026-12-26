@@ -1,22 +1,40 @@
 'use client';
-import { links } from "@/lib/schema/schema";
+import { links, visitors } from "@/lib/schema/schema";
 import { useDashboard } from "./dashboard-provider";
 import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "./ui/item";
-import { ChevronRight, Copy, CornerDownRight } from "lucide-react";
+import { ChevronRight, Clock, Copy, CornerDownRight } from "lucide-react";
 import { Button } from "./ui/button";
 import Link from "next/link";
 import { toast } from "./ui/toast";
 import LinkDetailsDrawer from "./LinkDetailsDrawer";
 import { useState } from "react";
+import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
+import { getRelativeTime } from "@/lib/getRelativeTime";
 
-export default function LinkCard({ link }: { link: typeof links.$inferSelect }) {
+export default function LinkCard({ link }: { link: typeof links.$inferSelect & {visitors: typeof visitors.$inferSelect[]} }) {
     const { hostname } = useDashboard();
     const [openDetails, setOpenDetails] = useState(false);
-    const [linkData, setLinkData] = useState(link);
+    const { visitors, ...linkWithoutVisitors } = link;
+    const [linkData, setLinkData] = useState(linkWithoutVisitors);
+    const relativeExpiryDate = linkData.expiresAt && getRelativeTime(linkData.expiresAt);
     return <>
         <Item variant="outline" className="flex w-full min-w-0 items-center justify-between gap-3 overflow-hidden bg-card raised">
             <ItemContent className="min-w-0 flex-1 overflow-hidden">
-                <ItemTitle className="block w-full min-w-0 cursor-pointer tracking-wide truncate" onClick={()=> setOpenDetails(true)}><span className="text-foreground/70">{hostname}</span><span>/{linkData.slug}</span></ItemTitle>
+                <ItemTitle className="block w-full cursor-pointer flex items-center gap-2" onClick={()=> setOpenDetails(true)}>
+                    <p className="min-w-0 truncate tracking-wide">
+                        <span className="text-foreground/70">{hostname}</span>
+                        <span>/{linkData.slug}</span>
+                    </p>
+                    {link.expiresAt && <Tooltip>
+                        <TooltipTrigger>
+                            <Clock className={`size-4 shrink-0 ${link.expiresAt < new Date() ? 'text-destructive' : 'text-muted-foreground'}`}/>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            <p>This link {relativeExpiryDate?.direction == "past" ? "expired" : "will expire"} {relativeExpiryDate?.formatted}</p>
+                        </TooltipContent>
+                    </Tooltip>
+                    }
+                </ItemTitle>
                 <ItemDescription className="block w-full min-w-0 overflow-hidden hover:underline">
                     <Link href={linkData.destination} target="_blank" rel="noopener noreferrer" title={linkData.destination} className="flex w-full min-w-0 items-center gap-1 text-xs cursor-pointer hover:text-foreground!">
                         <CornerDownRight className="size-4 shrink-0" />
@@ -46,6 +64,6 @@ export default function LinkCard({ link }: { link: typeof links.$inferSelect }) 
                 </Button>
             </ItemActions>
         </Item>
-        <LinkDetailsDrawer linkData={linkData} setLinkData={setLinkData} open={openDetails} onOpenChange={setOpenDetails} />
+        <LinkDetailsDrawer linkData={linkData} setLinkData={setLinkData} visitors={visitors} open={openDetails} onOpenChange={setOpenDetails} />
     </>;
 }
